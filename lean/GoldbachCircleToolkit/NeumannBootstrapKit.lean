@@ -40,7 +40,7 @@ section L2Helpers
 variable {ι : Type*} [Fintype ι]
 
 /-- Finite Cauchy-Schwarz inequality in `Real.sqrt` / `abs` form. -/
-lemma abs_sum_mul_le_sqrt_mul_sqrt (u v : ι → ℝ) :
+private lemma abs_sum_mul_le_sqrt_mul_sqrt (u v : ι → ℝ) :
     |∑ q, u q * v q| ≤ Real.sqrt (∑ q, (u q) ^ 2) * Real.sqrt (∑ q, (v q) ^ 2) := by
   have hu : 0 ≤ ∑ q, (u q) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
   have hv : 0 ≤ ∑ q, (v q) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -52,7 +52,7 @@ lemma abs_sum_mul_le_sqrt_mul_sqrt (u v : ι → ℝ) :
     _ = Real.sqrt (∑ q, (u q) ^ 2) * Real.sqrt (∑ q, (v q) ^ 2) := Real.sqrt_mul hu _
 
 /-- Finite `ℓ²` triangle inequality for real vectors on a `Fintype`. -/
-lemma sqrt_sum_add_sq_le (u v : ι → ℝ) :
+private lemma sqrt_sum_add_sq_le (u v : ι → ℝ) :
     Real.sqrt (∑ q, (u q + v q) ^ 2) ≤
       Real.sqrt (∑ q, (u q) ^ 2) + Real.sqrt (∑ q, (v q) ^ 2) := by
   have hu : 0 ≤ ∑ q, (u q) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _

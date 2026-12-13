@@ -1,4 +1,5 @@
 /- Copyright (c) 2026 Asaiuta. Released under Apache-2.0. -/
+import GoldbachCircleToolkit.NormalisedExpKit
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Int.ModEq
@@ -15,7 +16,8 @@ Finite algebraic and harmonic-analysis identities over `Fintype` and pairwise co
 2. `swapped_square_factorization` and `swapped_square_factorization_re`: exact
    swapped-square identity turning
    `∑_{j₁, j₂} w(j₁) w(j₂) ‖∑_a c(a) e(θ(j₁, a) - θ(j₂, a))‖²` into
-   `∑_{a, a'} c(a) conj(c(a')) ‖∑_j w(j) e(θ(j, a) - θ(j, a'))‖²`.
+   `∑_{a, a'} c(a) conj(c(a')) ‖∑_j w(j) e(θ(j, a) - θ(j, a'))‖²`,
+   reusing `GoldbachCircleToolkit.NormalisedExp.e`.
 3. `swapped_square_diag_offdiag_split`: diagonal (`a = a'`) plus off-diagonal (`a ≠ a'`)
    upper bound for nonnegative weights `w ≥ 0`.
 4. `three_term_reciprocity_mod_one` and `three_term_reciprocity_rat`: exact 3-term
@@ -25,42 +27,19 @@ Pure Mathlib (`Lean 4.36.0`), zero `sorry`, standard axioms only.
 -/
 
 open Finset BigOperators
+open GoldbachCircleToolkit.NormalisedExp (e e_zero e_add e_conj)
 
 noncomputable section
 
 namespace GoldbachCircleToolkit.SwappedSquareAndCRT3
 
-/-- Additive character `e(t) = exp(2π i t)`. -/
-def e (t : ℝ) : ℂ :=
-  Complex.exp (2 * Real.pi * Complex.I * (t : ℂ))
-
-lemma e_zero : e 0 = 1 := by
-  simp [e]
-
-lemma e_add (x y : ℝ) : e (x + y) = e x * e y := by
-  unfold e
-  rw [← Complex.exp_add]
-  congr 1
-  push_cast
-  ring
-
-lemma star_e (t : ℝ) : star (e t) = e (-t) := by
-  unfold e
-  change starRingEnd ℂ (Complex.exp (2 * Real.pi * Complex.I * (t : ℂ))) =
-    Complex.exp (2 * Real.pi * Complex.I * ((-t : ℝ) : ℂ))
-  rw [← Complex.exp_conj]
-  congr 1
-  simp only [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I]
-  push_cast
-  ring
-
-lemma e_sub_mul_star_e_sub (x₁ x₂ y₁ y₂ : ℝ) :
+private lemma e_sub_mul_star_e_sub (x₁ x₂ y₁ y₂ : ℝ) :
     e (x₁ - x₂) * star (e (y₁ - y₂)) = e (x₁ - y₁) * star (e (x₂ - y₂)) := by
-  rw [star_e, star_e, ← e_add, ← e_add]
+  rw [Complex.star_def, e_conj, e_conj, ← e_add, ← e_add]
   congr 1
   ring
 
-lemma complex_mul_star_eq_norm_sq (z : ℂ) :
+private lemma complex_mul_star_eq_norm_sq (z : ℂ) :
     z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
   rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
